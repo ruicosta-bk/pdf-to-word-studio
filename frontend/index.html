@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF to Word Studio — Hybrid Fast &amp; AI OMML Converter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .drop-active {
+      border-color: #4f46e5 !important;
+      background-color: rgba(79, 70, 229, 0.06) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30">
+  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Top Bar -->
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white shadow-lg shadow-indigo-600/30">
+          PW
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white">PDF to Word Studio</h1>
+          <p id="subtitle" class="text-xs text-slate-400">
+            Hybrid PDF → .docx converter with native Word OMML equations
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="serverBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-xs text-slate-400">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="serverBadgeText">Checking server...</span>
+        </span>
+        <button
+          id="langToggle"
+          type="button"
+          class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-500 hover:text-white"
+        >
+          VI / EN
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Card -->
+    <main class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl backdrop-blur">
+      <!-- Upload Dropzone -->
+      <section class="mb-6">
+        <label
+          id="dropZone"
+          for="pdfInput"
+          class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/60 px-6 py-10 text-center transition hover:border-indigo-500/70"
+        >
+          <svg class="mb-3 h-10 w-10 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          <p id="dropTitle" class="text-sm font-semibold text-slate-100">
+            Drop your PDF here, or click to browse
+          </p>
+          <p id="dropHint" class="mt-1 text-xs text-slate-400">
+            Supports standard, LaTeX/STEM, and scanned PDFs (max 25 MB, up to 50 pages)
+          </p>
+          <input id="pdfInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+        </label>
+
+        <!-- Selected File Pill -->
+        <div id="fileInfo" class="mt-3 hidden items-center justify-between rounded-lg border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm">
+          <div class="flex items-center gap-2.5 truncate">
+            <span class="rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold text-rose-400">PDF</span>
+            <span id="fileName" class="truncate font-medium text-slate-200"></span>
+            <span id="fileSize" class="shrink-0 text-xs text-slate-500"></span>
+          </div>
+          <button id="clearFileBtn" type="button" class="ml-3 text-xs text-slate-400 hover:text-rose-400">
+            Remove
+          </button>
+        </div>
+      </section>
+
+      <!-- Mode Selector -->
+      <section class="mb-6">
+        <p id="modeLabel" class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Conversion Mode
+        </p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <button
+            id="modeFastBtn"
+            type="button"
+            class="rounded-xl border-2 border-indigo-500 bg-indigo-500/10 p-4 text-left transition"
+          >
+            <div class="flex items-center justify-between">
+              <span id="fastTitle" class="text-sm font-semibold text-white">Fast Mode (Local)</span>
+              <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">Free · No Key</span>
+            </div>
+            <p id="fastDesc" class="mt-1.5 text-xs leading-relaxed text-slate-300">
+              Instant local conversion via pdf2docx. Best for standard Word-exported PDFs and text tables.
+            </p>
+          </button>
+
+          <button
+            id="modeAiBtn"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-slate-950/60 p-4 text-left transition hover:border-slate-500"
+          >
+            <div class="flex items-center justify-between">
+              <span id="aiTitle" class="text-sm font-semibold text-white">AI Academic Mode</span>
+              <span class="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-300">OMML Math · OCR</span>
+            </div>
+            <p id="aiDesc" class="mt-1.5 text-xs leading-relaxed text-slate-400">
+              Vision LLM + native editable Word Equations (OMML) + 300 DPI figure cropping. Ideal for LaTeX, STEM reports &amp; scans.
+            </p>
+          </button>
+        </div>
+      </section>
+
+      <!-- AI Mode Options (BYOK) -->
+      <section id="aiSettings" class="mb-6 hidden rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="aiSettingsTitle" class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            AI Provider &amp; API Key (BYOK)
+          </h2>
+          <span id="byokNotice" class="text-[11px] text-slate-400">
+            Sent only via request header — never logged or stored on server
+          </span>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="providerSelect" class="mb-1 block text-xs font-medium text-slate-300">Provider</label>
+            <select
+              id="providerSelect"
+              class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
+            >
+              <option value="gemini">Google Gemini (Recommended)</option>
+              <option value="openai">OpenAI / OpenAI-Compatible</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="modelInput" class="mb-1 block text-xs font-medium text-slate-300">Model</label>
+            <input
+              id="modelInput"
+              type="text"
+              value="gemini-2.5-flash"
+              placeholder="gemini-2.5-flash"
+              class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <div class="mb-1 flex items-center justify-between">
+              <label for="apiKeyInput" class="text-xs font-medium text-slate-300">API Key</label>
+              <span id="serverKeyHint" class="hidden text-[11px] text-emerald-400">
+                Server key available (leave blank to use server key)
+              </span>
+            </div>
+            <input
+              id="apiKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="Paste your Gemini or OpenAI API key..."
+              class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div id="baseUrlWrapper" class="hidden sm:col-span-2">
+            <label for="baseUrlInput" class="mb-1 block text-xs font-medium text-slate-300">
+              Custom Base URL <span class="text-slate-500">(optional, e.g. OpenRouter https://openrouter.ai/api/v1)</span>
+            </label>
+            <input
+              id="baseUrlInput"
+              type="url"
+              placeholder="https://api.openai.com/v1"
+              class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Common Output Options -->
+      <section class="mb-6 grid gap-3 sm:grid-cols-3">
+        <div>
+          <label id="pageRangeLabel" for="pageRangeInput" class="mb-1 block text-xs font-medium text-slate-300">
+            Page Range <span class="text-slate-500">(optional)</span>
+          </label>
+          <input
+            id="pageRangeInput"
+            type="text"
+            placeholder="All pages (e.g. 1-5, 8)"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
+
+        <div id="fontWrapper" class="hidden">
+          <label for="fontSelect" class="mb-1 block text-xs font-medium text-slate-300">Word Font</label>
+          <select
+            id="fontSelect"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none"
+          >
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Cambria">Cambria</option>
+            <option value="Calibri">Calibri</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+          </select>
+        </div>
+
+        <div id="pageBreakWrapper" class="hidden items-end pb-2">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+            <input id="pageBreakCheckbox" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-indigo-600 focus:ring-indigo-500" />
+            <span id="pageBreakLabel">Preserve PDF page breaks</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Convert Button -->
+      <button
+        id="convertBtn"
+        type="button"
+        disabled
+        class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none"
+      >
+        <span id="convertBtnText">Convert to Word (.docx)</span>
+      </button>
+
+      <!-- Progress / Status Box -->
+      <section id="statusBox" class="mt-6 hidden rounded-xl border border-slate-800 bg-slate-950 p-4">
+        <div class="mb-2 flex items-center justify-between text-xs">
+          <span id="statusMessage" class="font-medium text-slate-200">Processing...</span>
+          <span id="statusPercent" class="font-mono text-indigo-400">0%</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="progressBar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Error Message -->
+        <p id="errorText" class="mt-3 hidden rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
+
+        <!-- Result & Download -->
+        <div id="resultBox" class="mt-4 hidden flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div id="statsText" class="text-xs text-slate-400"></div>
+          <a
+            id="downloadLink"
+            href="#"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span id="downloadBtnText">Download .docx</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="mt-6 text-center text-xs text-slate-500">
+      Uploaded PDFs are deleted immediately after conversion; output files auto-expire after 15 minutes.
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
